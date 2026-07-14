@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSS -->
+    <link rel="stylesheet" href="../static/css/base.css" />
     <link rel="stylesheet" href="../static/css/style.css" />
 
     <!-- Font Awesome -->
@@ -35,17 +36,15 @@
                 </ul>
             </div>
 
-            <div class="auth-buttons">
-                <a href="login.html">
-                    <button class="btn login">Login</button></a>
-                <a href="registration.html">
-                    <button class="btn register">Register</button></a>
+            <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
 
-            </div>
+            {% include "_auth_buttons.html" %}
         </nav>
 
     </header>
-    <main class="container">
+    <main class="request-page">
         <div class="card-wrapper">
 
             <section class="form-section">
@@ -54,6 +53,16 @@
 
                 <form id="bloodRequestForm">
                     <div class="form-grid">
+                        <div class="form-group">
+                            <label for="requesterName">Your Name</label>
+                            <input type="text" id="requesterName" placeholder="Enter your name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="requesterEmail">Your Email</label>
+                            <input type="email" id="requesterEmail" placeholder="Enter your email" required>
+                        </div>
+
                         <div class="form-group">
                             <label for="patientName">Patient Name</label>
                             <input type="text" id="patientName" placeholder="Enter patient name" required>
@@ -100,6 +109,8 @@
                         </div>
                     </div>
 
+                    <p id="requestFormMessage"></p>
+
                     <button type="submit" class="submit-btn">Submit Request</button>
                 </form>
             </section>
@@ -125,4 +136,11 @@
             </section>
 
         </div>
-    </main> -->
+    </main>
+
+    <script src="../static/js/script.js"></script>
+    <script src="../static/js/nav.js"></script>
+
+</body>
+
+</html>

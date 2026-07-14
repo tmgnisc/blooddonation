@@ -1,0 +1,745 @@
+/* =====================================================================
+   JeevanConnect — Shared design tokens, reset, and site-wide components.
+   Loaded on every page, before the page-specific stylesheet.
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    /* Brand */
+    --color-primary: #c62828;
+    --color-primary-dark: #a71d1d;
+    --color-primary-darker: #7a0018;
+    --color-primary-light: #fdecec;
+    --color-navy: #0f1148;
+
+    /* Neutrals */
+    --color-text: #222222;
+    --color-text-muted: #6b7280;
+    --color-text-faint: #9aa0ab;
+    --color-bg: #f7f5f5;
+    --color-surface: #ffffff;
+    --color-border: #e7e5e5;
+
+    /* Status */
+    --color-success-bg: #dff6e8;
+    --color-success: #198754;
+    --color-warning-bg: #fff3cd;
+    --color-warning: #b7791f;
+    --color-danger-bg: #fde2e4;
+    --color-danger: #d62828;
+    --color-info-bg: #fff0d8;
+    --color-info: #b86d00;
+
+    /* Shape */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-pill: 999px;
+
+    /* Elevation */
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, .06);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, .08);
+    --shadow-lg: 0 20px 40px rgba(0, 0, 0, .14);
+
+    /* Layout */
+    --header-height: 72px;
+    --sidebar-width: 250px;
+    --page-max-width: 1320px;
+    --wide-max-width: 1560px;
+
+    --font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --transition: .25s ease;
+}
+
+/* ---------------------------------------------------------------------
+   Reset & base typography
+   --------------------------------------------------------------------- */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-family);
+    color: var(--color-text);
+    line-height: 1.6;
+    background: var(--color-bg);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+a {
+    color: inherit;
+}
+
+ul {
+    list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* ---------------------------------------------------------------------
+   Password field show/hide toggle (auto-applied by password-toggle.js
+   to every input[type="password"] on the page)
+   --------------------------------------------------------------------- */
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 44px !important;
+    width: 100%;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: var(--color-text-muted);
+    font-size: 1rem;
+    transition: color var(--transition);
+}
+
+.password-toggle:hover {
+    color: var(--color-primary);
+}
+
+/* ---------------------------------------------------------------------
+   Public site header  (.nav / .nav-links / .auth-buttons)
+   Used on: index, aboutus, findDonor, requestBlood, becomeDonor, contactus
+   --------------------------------------------------------------------- */
+
+.nav {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 4%;
+    max-width: var(--page-max-width);
+    margin: 0 auto;
+}
+
+.nav .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: var(--color-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.navigation {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.6vw, 24px);
+    flex-shrink: 0;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--color-text);
+    font-weight: 500;
+    font-size: .95rem;
+    white-space: nowrap;
+    transition: color var(--transition);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--color-primary);
+}
+
+.auth-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.auth-buttons a {
+    text-decoration: none;
+}
+
+.auth-buttons .btn,
+.auth-buttons button {
+    padding: 10px 20px;
+    font-size: .9rem;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition);
+    border: 1px solid var(--color-primary);
+    background: transparent;
+    color: var(--color-primary);
+}
+
+.auth-buttons .register {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.auth-buttons .login:hover {
+    background: var(--color-primary-light);
+}
+
+.nav-username {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-username i {
+    color: var(--color-primary);
+    font-size: 1.2rem;
+}
+
+.auth-buttons .register:hover {
+    background: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+}
+
+/* Hamburger toggle (public nav) */
+.menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    color: var(--color-text);
+    padding: 6px;
+    cursor: pointer;
+}
+
+@media (max-width: 1040px) {
+    .menu-toggle {
+        display: inline-flex;
+        order: 3;
+    }
+
+    .navigation {
+        order: 4;
+        flex-basis: 100%;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height var(--transition);
+    }
+
+    .auth-buttons {
+        order: 4;
+        flex-basis: 100%;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height var(--transition);
+        justify-content: center;
+        padding-top: 0;
+    }
+
+    .nav.menu-open .navigation,
+    .nav.menu-open .auth-buttons {
+        max-height: 300px;
+    }
+
+    .nav.menu-open .navigation {
+        padding-top: 14px;
+    }
+
+    .nav.menu-open .auth-buttons {
+        padding: 14px 0 4px;
+    }
+
+    .nav-links {
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .nav {
+        flex-wrap: wrap;
+    }
+}
+
+/* ---------------------------------------------------------------------
+   App header  (.header / .header .navbar / .profile-circle)
+   Used on: dashboard, myprofile, myrequests, mydonations,
+            changepassword, logout
+   --------------------------------------------------------------------- */
+
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-height);
+    background: var(--color-surface);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 35px;
+    box-shadow: var(--shadow-sm);
+    z-index: 1000;
+}
+
+.header .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-primary);
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.header .logo span {
+    font-size: 17px;
+}
+
+.header .navbar {
+    display: flex;
+    gap: 32px;
+}
+
+.header .navbar a {
+    text-decoration: none;
+    color: var(--color-text);
+    font-size: 15px;
+    transition: color var(--transition);
+}
+
+.header .navbar a:hover {
+    color: var(--color-primary);
+}
+
+.header .profile-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.sidebar-toggle {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    color: var(--color-text);
+    cursor: pointer;
+    padding: 6px;
+}
+
+/* App shell layout: fixed header + sidebar + content */
+
+.app-shell {
+    display: flex;
+    margin-top: var(--header-height);
+    align-items: flex-start;
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    min-height: calc(100vh - var(--header-height));
+    background: var(--color-surface);
+    padding: 25px 15px;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, .04);
+}
+
+.sidebar h4 {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+}
+
+.sidebar li {
+    margin-bottom: 10px;
+}
+
+.sidebar li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--color-text);
+    padding: 13px 14px;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    transition: transform var(--transition), background var(--transition);
+}
+
+.sidebar li a:hover {
+    background: #f3f3f3;
+    transform: translateX(4px);
+}
+
+.sidebar li.active a {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.sidebar .logout {
+    margin-top: 40px;
+}
+
+.sidebar .logout a {
+    text-decoration: none;
+    color: var(--color-primary-darker);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-weight: 600;
+}
+
+.content {
+    flex: 1;
+    min-width: 0;
+    padding: 35px 40px;
+}
+
+.content > * {
+    max-width: var(--wide-max-width);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.content h1 {
+    font-size: 38px;
+    margin-bottom: 6px;
+}
+
+.content .subtitle,
+.content .page-title p,
+.content .heading p {
+    color: var(--color-text-muted);
+    margin-bottom: 30px;
+}
+
+.sidebar-backdrop {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .header .navbar {
+        display: none;
+    }
+
+    .sidebar-toggle {
+        display: inline-flex;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: var(--header-height);
+        left: 0;
+        height: calc(100vh - var(--header-height));
+        min-height: unset;
+        transform: translateX(-100%);
+        transition: transform var(--transition);
+        z-index: 1500;
+        overflow-y: auto;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .sidebar-backdrop {
+        position: fixed;
+        inset: var(--header-height) 0 0 0;
+        background: rgba(0, 0, 0, .4);
+        z-index: 1400;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--transition);
+    }
+
+    .sidebar-backdrop.show {
+        display: block;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .content {
+        padding: 24px 20px;
+    }
+
+    .header {
+        padding: 0 20px;
+    }
+
+    .header .logo span {
+        font-size: 16px;
+    }
+
+    .header .profile-circle {
+        width: 38px;
+        height: 38px;
+    }
+
+    .content h1 {
+        font-size: 28px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sidebar {
+        width: 85%;
+        max-width: 300px;
+    }
+}
+
+/* ---------------------------------------------------------------------
+   Badges (urgency / status)
+   --------------------------------------------------------------------- */
+
+.badge {
+    display: inline-block;
+    padding: 7px 16px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.badge.high {
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+}
+
+.badge.medium {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+}
+
+.badge.low {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.badge.pending {
+    background: var(--color-info-bg);
+    color: var(--color-info);
+}
+
+.badge.fulfilled,
+.badge.completed {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.badge.assigned {
+    background: #e0e7ff;
+    color: #4338ca;
+}
+
+.badge.cancelled {
+    background: #ececec;
+    color: #666;
+}
+
+/* ---------------------------------------------------------------------
+   Tables
+   --------------------------------------------------------------------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead th {
+    text-align: left;
+    padding: 15px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+tbody tr {
+    border-bottom: 1px solid #eee;
+    transition: background var(--transition);
+}
+
+tbody tr:last-child {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background: #fafafa;
+}
+
+tbody td {
+    padding: 16px 15px;
+    font-size: 15px;
+    color: var(--color-text);
+}
+
+/* ---------------------------------------------------------------------
+   Logout confirmation modal (shared markup across app pages)
+   --------------------------------------------------------------------- */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .45);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--transition);
+    z-index: 2000;
+    padding: 20px;
+}
+
+.modal.show {
+    visibility: visible;
+    opacity: 1;
+}
+
+.modal-content {
+    width: 380px;
+    max-width: 100%;
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    padding: 30px;
+    text-align: center;
+    animation: popup .25s ease;
+}
+
+@keyframes popup {
+    from {
+        transform: scale(.85);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.modal-icon {
+    width: 70px;
+    height: 70px;
+    margin: auto;
+    border-radius: 50%;
+    background: var(--color-primary-light);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    color: var(--color-danger);
+}
+
+.modal-content h2 {
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+.modal-content p {
+    color: var(--color-text-muted);
+    margin-bottom: 25px;
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.cancel-btn,
+.logout-btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background var(--transition);
+}
+
+.cancel-btn {
+    background: #e2e2e2;
+    color: var(--color-text);
+}
+
+.cancel-btn:hover {
+    background: #c7c7c7;
+}
+
+.logout-btn {
+    background: var(--color-danger);
+    color: #fff;
+}
+
+.logout-btn:hover {
+    background: var(--color-primary-dark);
+}
+
+/* ---------------------------------------------------------------------
+   Scrollbar
+   --------------------------------------------------------------------- */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f3f3f3;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-primary);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary-dark);
+}

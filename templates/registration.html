@@ -7,6 +7,7 @@
 
     <title>Donor Registration | JeevanConnect</title>
 
+    <link rel="stylesheet" href="../static/css/base.css">
     <link rel="stylesheet" href="../static/css/registration.css">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -93,14 +94,6 @@
 
                     <div class="input-box">
 
-                        <label>User ID</label>
-
-                        <input type="text" id="userid" placeholder="Choose a User ID" required>
-
-                    </div>
-
-                    <div class="input-box">
-
                         <label>Password</label>
 
                         <input type="password" id="password" placeholder="****" required>
@@ -165,12 +158,8 @@
 
     </div>
 
-    <script>
-        document.getElementById('registerForm').addEventListener('submit', function (e) {
-            e.preventDefault();
-            window.location.href = 'dashboard.html';
-        });
-    </script>
+    <script src="../static/js/script.js"></script>
+    <script src="../static/js/password-toggle.js"></script>
 
 </body>
 

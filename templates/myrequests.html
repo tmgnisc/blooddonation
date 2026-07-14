@@ -9,32 +9,37 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- CSS -->
+    <link rel="stylesheet" href="../static/css/base.css">
     <link rel="stylesheet" href="../static/css/myrequests.css">
 </head>
 <body>
 
     <!-- Header -->
-    <header>
+    <header class="header">
         <div class="logo">
             <i class="fa-solid fa-droplet"></i>
             <span>JeevanConnect</span>
         </div>
 
-        <nav>
+        <nav class="navbar">
             <a href="index.html">Home</a>
             <a href="aboutus.html">About Us</a>
             <a href="findDonor.html">Find Donors</a>
-            <a href="requestblood.html">Request Blood</a>
-            <a href="becomeadonor.html">Become a Donor</a>
+            <a href="requestBlood.html">Request Blood</a>
+            <a href="becomeDonor.html">Become a Donor</a>
             <a href="contactus.html">Contact Us</a>
         </nav>
 
-        <div class="profile">
-            <div class="avatar">AS</div>
-        </div>
+        <button class="sidebar-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="profile-circle">{{ current_user.initials() }}</div>
     </header>
 
-    <div class="container">
+    <div class="app-shell">
+
+        <div class="sidebar-backdrop"></div>
 
         <!-- Sidebar -->
         <aside class="sidebar">
@@ -174,7 +179,7 @@
 
     </div>
 
-    <script src="my_requests.js"></script>
+    <script src="../static/js/nav.js"></script>
 
 </body>
 </html>

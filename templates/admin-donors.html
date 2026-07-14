@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JeevanConnect - Manage Donors</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="../static/css/base.css">
+    <link rel="stylesheet" href="../static/css/admin.css">
+</head>
+
+<body>
+
+    {% set active_page = 'donors' %}
+    {% include "_admin_nav.html" %}
+
+            <h1>Donors</h1>
+            <p class="subtitle">All donors registered on JeevanConnect.</p>
+
+            <div class="table-box">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NAME</th>
+                            <th>BLOOD GROUP</th>
+                            <th>PHONE</th>
+                            <th>EMAIL</th>
+                            <th>ADDRESS</th>
+                            <th>AVAILABILITY</th>
+                            <th>REGISTERED</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for donor in donors %}
+                        <tr>
+                            <td>{{ donor.name }}</td>
+                            <td>{{ donor.blood_group }}</td>
+                            <td>{{ donor.phone }}</td>
+                            <td>{{ donor.email }}</td>
+                            <td>{{ donor.address }}</td>
+                            <td>
+                                <span class="badge {{ 'low' if donor.is_available else 'cancelled' }}">
+                                    {{ 'Available' if donor.is_available else 'Unavailable' }}
+                                </span>
+                            </td>
+                            <td>{{ donor.created_at.strftime('%b %d, %Y') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7">No donors have registered yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="../static/js/admin.js"></script>
+    <script src="../static/js/nav.js"></script>
+
+</body>
+
+</html>

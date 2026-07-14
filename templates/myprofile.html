@@ -9,6 +9,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
+    <link rel="stylesheet" href="../static/css/base.css">
     <link rel="stylesheet" href="../static/css/myprofile.css">
 </head>
 
@@ -28,21 +29,25 @@
             <a href="index.html">Home</a>
             <a href="aboutus.html">About Us</a>
             <a href="findDonor.html">Find Donors</a>
-            <!-- <a href="requestBlood.html">Request Blood</a> -->
+            <a href="requestBlood.html">Request Blood</a>
             <a href="becomeDonor.html">Become a Donor</a>
             <a href="contactus.html">Contact Us</a>
 
         </nav>
 
-        <div class="profile-circle">
-            AS
-        </div>
+        <button class="sidebar-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="profile-circle">{{ current_user.initials() }}</div>
 
     </header>
 
     <!-- ================= CONTAINER ================= -->
 
-    <div class="container">
+    <div class="app-shell">
+
+        <div class="sidebar-backdrop"></div>
 
         <!-- Sidebar -->
 
@@ -115,16 +120,16 @@
                 <div class="profile-left">
 
                     <div class="avatar">
-                        AS
+                        {{ current_user.initials() }}
                     </div>
 
                     <div>
 
-                        <h2>Aman Shrestha</h2>
+                        <h2>{{ current_user.name }}</h2>
 
                         <p>
-                            Donor since May 10, 2024
-                            <span class="blood-type">O+ Donor</span>
+                            Donor since {{ current_user.created_at.strftime('%b %d, %Y') }}
+                            <span class="blood-type">{{ current_user.blood_group }} Donor</span>
                         </p>
 
                     </div>
@@ -143,91 +148,54 @@
 
                 <h2>Personal Information</h2>
 
-                <form>
+                <form id="profileForm">
 
                     <div class="form-grid">
 
                         <div class="input-box">
                             <label>Full Name</label>
-                            <input type="text" title="Full Name" value="Aman Shrestha">
+                            <input type="text" id="profileName" title="Full Name" value="{{ current_user.name }}">
                         </div>
 
                         <div class="input-box">
                             <label>Phone Number</label>
-                            <input type="text" title="Phone Number" value="9841234567">
+                            <input type="text" id="profilePhone" title="Phone Number" value="{{ current_user.phone }}">
                         </div>
 
                         <div class="input-box">
                             <label>Email Address</label>
-                            <input type="email" title="Email Address" value="aman.shrestha@email.com">
+                            <input type="email" id="profileEmail" title="Email Address" value="{{ current_user.email }}">
                         </div>
 
                         <div class="input-box">
-                            <label>Date of Birth</label>
-                            <input type="date" title="Date of Birth" value="1999-12-01">
+                            <label>Age</label>
+                            <input type="number" id="profileAge" title="Age" value="{{ current_user.age }}">
                         </div>
 
                         <div class="input-box">
                             <label>Blood Group</label>
 
-                            <select title="Blood Group">
+                            <select id="profileBloodGroup" title="Blood Group">
 
-                                <option>O+</option>
-                                <option>O-</option>
-                                <option>A+</option>
-                                <option>A-</option>
-                                <option>B+</option>
-                                <option>B-</option>
-                                <option>AB+</option>
-                                <option>AB-</option>
+                                {% for bg in ['O+','O-','A+','A-','B+','B-','AB+','AB-'] %}
+                                <option {% if current_user.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+                                {% endfor %}
 
                             </select>
-
-                        </div>
-
-                        <div class="input-box">
-
-                            <label>Gender</label>
-
-                            <select title="Gender">
-
-                                <option>Male</option>
-                                <option>Female</option>
-                                <option>Other</option>
-
-                            </select>
-
-                        </div>
-
-                        <div class="input-box">
-
-                            <label>Province</label>
-
-                            <select title="Province">
-
-                                <option>Lumbini Province</option>
-
-                            </select>
-
-                        </div>
-
-                        <div class="input-box">
-
-                            <label>District</label>
-
-                            <input type="text" title="District" value="Rupandehi">
 
                         </div>
 
                         <div class="input-box full-width">
 
-                            <label>City / Municipality</label>
+                            <label>Address</label>
 
-                            <input type="text" title="City / Municipality" value="Butwal">
+                            <input type="text" id="profileAddress" title="Address" value="{{ current_user.address }}">
 
                         </div>
 
                     </div>
+
+                    <p id="profileFormMessage"></p>
 
                     <div class="buttons">
 
@@ -258,14 +226,15 @@
                         ready to donate right now.
                     </p>
 
-                    <span id="status" class="available">
-                        ● Available
+                    <span id="status" class="available"
+                        style="{% if not current_user.is_available %}background:#fde2e2;color:#c62828;{% endif %}">
+                        ● {{ 'Available' if current_user.is_available else 'Unavailable' }}
                     </span>
 
                 </div>
 
                 <button id="toggleBtn">
-                    Set Unavailable
+                    {{ 'Set Unavailable' if current_user.is_available else 'Set Available' }}
                 </button>
 
             </div>
@@ -305,7 +274,8 @@
     </div>
 
     <script src="../static/js/logout.js"></script>
-  
+    <script src="../static/js/script.js"></script>
+    <script src="../static/js/nav.js"></script>
 
 </body>
 

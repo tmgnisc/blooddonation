@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- CSS -->
+    <link rel="stylesheet" href="../static/css/base.css">
     <link rel="stylesheet" href="../static/css/dashboard.css">
 </head>
 
@@ -28,20 +29,24 @@
             <a href="index.html">Home</a>
             <a href="aboutus.html">About Us</a>
             <a href="findDonor.html">Find Donors</a>
-            <!-- <a href="requestBlood.html">Request Blood</a> -->
+            <a href="requestBlood.html">Request Blood</a>
             <a href="becomeDonor.html">Become a Donor</a>
             <a href="contactus.html">Contact Us</a>
         </nav>
 
-        <div class="profile-circle">
-            AS
-        </div>
+        <button class="sidebar-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="profile-circle">{{ current_user.initials() }}</div>
 
     </header>
 
     <!-- ================= MAIN ================= -->
 
-    <div class="container">
+    <div class="app-shell">
+
+        <div class="sidebar-backdrop"></div>
 
         <!-- Sidebar -->
 
@@ -102,7 +107,7 @@
 
         <main class="content">
 
-            <h1>Welcome, Aman Shrestha</h1>
+            <h1>Welcome, {{ current_user.name }}</h1>
 
             <p class="subtitle">
                 Here's your account overview.
@@ -118,7 +123,7 @@
                         <i class="fa-regular fa-droplet"></i>
                     </div>
 
-                    <h2>3</h2>
+                    <h2>{{ total_donations }}</h2>
 
                     <p>Total Donations</p>
 
@@ -130,9 +135,9 @@
                         <i class="fa-solid fa-bars"></i>
                     </div>
 
-                    <h2>2</h2>
+                    <h2>{{ active_count }}</h2>
 
-                    <p>Active Requests Nearby</p>
+                    <p>Active Requests (All)</p>
 
                 </div>
 
@@ -142,7 +147,7 @@
                         <i class="fa-regular fa-clock"></i>
                     </div>
 
-                    <h2>May 10</h2>
+                    <h2>{{ last_donation.donation_date.strftime('%b %d, %Y') if last_donation else 'None yet' }}</h2>
 
                     <p>Last Donation Date</p>
 
@@ -154,7 +159,7 @@
                         <i class="fa-solid fa-location-dot"></i>
                     </div>
 
-                    <h2>Butwal</h2>
+                    <h2>{{ current_user.address }}</h2>
 
                     <p>Your Location</p>
 
@@ -174,12 +179,13 @@
 
                     <p>You are currently:</p>
 
-                    <span class="available">
-                        ● Available
+                    <span class="available"
+                        style="{% if not current_user.is_available %}background:#fde2e2;color:#c62828;{% endif %}">
+                        ● {{ 'Available' if current_user.is_available else 'Unavailable' }}
                     </span>
 
                     <button id="statusBtn">
-                        Change Status
+                        {{ 'Set Unavailable' if current_user.is_available else 'Set Available' }}
                     </button>
 
                 </div>
@@ -196,7 +202,7 @@
 
                             <small>Blood Group</small>
 
-                            <h4>O+</h4>
+                            <h4>{{ current_user.blood_group }}</h4>
 
                         </div>
 
@@ -204,7 +210,7 @@
 
                             <small>Location</small>
 
-                            <h4>Butwal, Rupandehi</h4>
+                            <h4>{{ current_user.address }}</h4>
 
                         </div>
 
@@ -212,7 +218,7 @@
 
                             <small>Phone</small>
 
-                            <h4>9841234567</h4>
+                            <h4>{{ current_user.phone }}</h4>
 
                         </div>
 
@@ -220,7 +226,7 @@
 
                             <small>Member Since</small>
 
-                            <h4>May 10, 2024</h4>
+                            <h4>{{ current_user.created_at.strftime('%b %d, %Y') }}</h4>
 
                         </div>
 
@@ -236,9 +242,9 @@
 
                 <div class="table-header">
 
-                    <h3>Recent Requests Near You</h3>
+                    <h3>Latest Blood Requests</h3>
 
-                    <a href="#">View All</a>
+                    <a href="findDonor.html">Find More Donors</a>
 
                 </div>
 
@@ -256,7 +262,11 @@
 
                             <th>URGENCY</th>
 
+                            <th>STATUS</th>
+
                             <th>DATE</th>
+
+                            <th></th>
 
                         </tr>
 
@@ -264,59 +274,43 @@
 
                     <tbody>
 
+                        {% for r in latest_requests %}
                         <tr>
 
-                            <td>Suresh P.</td>
+                            <td>{{ r.patient_name }}</td>
 
-                            <td>O+</td>
+                            <td>{{ r.blood_group }}</td>
 
-                            <td>Butwal</td>
+                            <td>{{ r.location }}</td>
 
                             <td>
-                                <span class="badge high">
-                                    High
+                                <span class="badge {{ r.urgency }}">
+                                    {{ r.urgency|capitalize }}
                                 </span>
                             </td>
 
-                            <td>May 15, 2024</td>
-
-                        </tr>
-
-                        <tr>
-
-                            <td>Ramesh K.</td>
-
-                            <td>O+</td>
-
-                            <td>Butwal</td>
-
                             <td>
-                                <span class="badge medium">
-                                    Medium
+                                <span class="badge {{ r.status|lower }}">
+                                    {{ r.status }}
                                 </span>
                             </td>
 
-                            <td>May 14, 2024</td>
-
-                        </tr>
-
-                        <tr>
-
-                            <td>Anita S.</td>
-
-                            <td>O+</td>
-
-                            <td>Butwal</td>
+                            <td>{{ r.created_at.strftime('%b %d, %Y') }}</td>
 
                             <td>
-                                <span class="badge high">
-                                    High
-                                </span>
+                                {% if r.status == 'Pending' and r.blood_group == current_user.blood_group %}
+                                <button type="button" class="accept-btn" data-request-id="{{ r.id }}">Accept</button>
+                                {% elif r.status == 'Pending' %}
+                                <span class="mismatch-note">Needs {{ r.blood_group }}</span>
+                                {% endif %}
                             </td>
 
-                            <td>May 13, 2024</td>
-
                         </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7">No blood requests yet.</td>
+                        </tr>
+                        {% endfor %}
 
                     </tbody>
 
@@ -362,6 +356,7 @@
     <!-- JavaScript -->
      <script src="../static/js/logout.js"></script>
     <script src="../static/js/script.js"></script>
+    <script src="../static/js/nav.js"></script>
 
  
 

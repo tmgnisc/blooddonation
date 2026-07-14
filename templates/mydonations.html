@@ -11,6 +11,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- CSS -->
+    <link rel="stylesheet" href="../static/css/base.css">
     <link rel="stylesheet" href="../static/css/mydonations.css">
 </head>
 
@@ -29,20 +30,24 @@
             <a href="index.html">Home</a>
             <a href="aboutus.html">About Us</a>
             <a href="findDonor.html">Find Donors</a>
-            <!-- <a href="requestBlood.html">Request Blood</a> -->
+            <a href="requestBlood.html">Request Blood</a>
             <a href="becomeDonor.html">Become a Donor</a>
             <a href="contactus.html">Contact Us</a>
         </nav>
 
-        <div class="profile-circle">
-            AS
-        </div>
+        <button class="sidebar-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="profile-circle">{{ current_user.initials() }}</div>
 
     </header>
 
     <!-- ================= MAIN ================= -->
 
-    <div class="container">
+    <div class="app-shell">
+
+        <div class="sidebar-backdrop"></div>
 
         <!-- Sidebar -->
 
@@ -125,7 +130,7 @@
                         <i class="fa-solid fa-heart"></i>
                     </div>
 
-                    <h2>3</h2>
+                    <h2>{{ total_donations }}</h2>
 
                     <p>Total Donations</p>
 
@@ -138,7 +143,7 @@
                         <i class="fa-solid fa-layer-group"></i>
                     </div>
 
-                    <h2>9</h2>
+                    <h2>{{ lives_saved }}</h2>
 
                     <p>Lives Potentially Saved</p>
 
@@ -151,7 +156,7 @@
                         <i class="fa-solid fa-circle"></i>
                     </div>
 
-                    <h2>90 days</h2>
+                    <h2>{{ 'Eligible now' if days_remaining <= 0 else days_remaining ~ ' days' }}</h2>
 
                     <p>Until Next Eligible Donation</p>
 
@@ -160,6 +165,51 @@
             </div>
 
 
+
+            <!-- ===================== LOG A DONATION ===================== -->
+
+            <div class="log-donation-box">
+
+                <h2 id="donationFormTitle">Log a Donation</h2>
+
+                <form id="donationForm">
+
+                    <input type="hidden" id="donationId" value="">
+
+                    <div class="donation-form-grid">
+
+                        <div class="input-box">
+                            <label>Date</label>
+                            <input type="date" id="donationDate" required>
+                        </div>
+
+                        <div class="input-box">
+                            <label>Hospital / Center</label>
+                            <input type="text" id="donationHospital" placeholder="e.g. Butwal City Hospital" required>
+                        </div>
+
+                        <div class="input-box">
+                            <label>Location (optional)</label>
+                            <input type="text" id="donationLocation" placeholder="e.g. Rupandehi">
+                        </div>
+
+                        <div class="input-box full-width">
+                            <label>Notes (optional)</label>
+                            <input type="text" id="donationNotes" placeholder="Any notes about this donation">
+                        </div>
+
+                    </div>
+
+                    <p id="donationFormMessage"></p>
+
+                    <div class="donation-form-actions">
+                        <button type="submit" id="donationSubmitBtn" class="save-btn">Log Donation</button>
+                        <button type="button" id="donationCancelEditBtn" class="cancel-btn" style="display:none;">Cancel Edit</button>
+                    </div>
+
+                </form>
+
+            </div>
 
             <!-- ===================== LOWER SECTION ===================== -->
 
@@ -172,59 +222,39 @@
 
                     <h2>Donation Timeline</h2>
 
-
+                    {% for d in donations %}
                     <div class="timeline-item">
 
                         <div class="dot red"></div>
 
                         <div class="details">
 
-                            <span>May 10, 2024</span>
+                            <span>{{ d.donation_date.strftime('%b %d, %Y') }}</span>
 
-                            <h3>Whole Blood Donation</h3>
+                            <h3>{{ d.hospital_name }}</h3>
 
-                            <p>Butwal City Hospital, Rupandehi</p>
-
-                        </div>
-
-                    </div>
-
-
-
-                    <div class="timeline-item">
-
-                        <div class="dot red"></div>
-
-                        <div class="details">
-
-                            <span>Jan 22, 2024</span>
-
-                            <h3>Whole Blood Donation</h3>
-
-                            <p>Lumbini Provincial Hospital</p>
+                            <p>{{ d.location or '' }}{% if d.notes %} &middot; {{ d.notes }}{% endif %}</p>
 
                         </div>
 
-                    </div>
-
-
-
-                    <div class="timeline-item">
-
-                        <div class="dot gray"></div>
-
-                        <div class="details">
-
-                            <span>Sep 4, 2023</span>
-
-                            <h3>Whole Blood Donation</h3>
-
-                            <p>Devdaha Medical College</p>
-
+                        <div class="timeline-actions">
+                            <button type="button" class="edit-donation-btn" title="Edit"
+                                data-id="{{ d.id }}"
+                                data-date="{{ d.donation_date.strftime('%Y-%m-%d') }}"
+                                data-hospital="{{ d.hospital_name }}"
+                                data-location="{{ d.location or '' }}"
+                                data-notes="{{ d.notes or '' }}">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" class="delete-donation-btn" title="Delete" data-id="{{ d.id }}">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                         </div>
 
                     </div>
-
+                    {% else %}
+                    <p class="no-donations-yet">No donations logged yet. Add your first one above.</p>
+                    {% endfor %}
 
                 </div>
 
@@ -239,14 +269,14 @@
                     <div class="milestone">
 
                         <div class="milestone-icon">
-                            
+                            <i class="fa-solid fa-droplet"></i>
                         </div>
 
                         <div>
 
                             <h3>First-Time Donor</h3>
 
-                            <p>Completed</p>
+                            <p>{{ 'Completed' if total_donations >= 1 else 'Not yet' }}</p>
 
                         </div>
 
@@ -257,14 +287,14 @@
                     <div class="milestone">
 
                         <div class="milestone-icon">
-                            
+                            <i class="fa-solid fa-award"></i>
                         </div>
 
                         <div>
 
                             <h3>3 Donations Club</h3>
 
-                            <p>Completed</p>
+                            <p>{{ 'Completed' if total_donations >= 3 else total_donations ~ ' of 3 donations' }}</p>
 
                         </div>
 
@@ -275,14 +305,14 @@
                     <div class="milestone">
 
                         <div class="milestone-icon">
-                            
+                            <i class="fa-solid fa-star"></i>
                         </div>
 
                         <div>
 
                             <h3>5 Donations Club</h3>
 
-                            <p>3 of 5 donations</p>
+                            <p>{{ 'Completed' if total_donations >= 5 else total_donations ~ ' of 5 donations' }}</p>
 
                         </div>
 
@@ -291,7 +321,7 @@
 
                     <div class="progress">
 
-                        <div class="progress-bar"></div>
+                        <div class="progress-bar" style="width: {{ [(total_donations / 5 * 100) | round | int, 100] | min }}%"></div>
 
                     </div>
 
@@ -335,6 +365,7 @@
     </div>
     <script src="../static/js/logout.js"></script>
     <script src="../static/js/script.js"></script>
+    <script src="../static/js/nav.js"></script>
 
 </body>
 </html>

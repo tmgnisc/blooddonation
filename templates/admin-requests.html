@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JeevanConnect - Blood Requests</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="../static/css/base.css">
+    <link rel="stylesheet" href="../static/css/admin.css">
+</head>
+
+<body>
+
+    {% set active_page = 'requests' %}
+    {% include "_admin_nav.html" %}
+
+            <h1>Blood Requests</h1>
+            <p class="subtitle">Review requests and assign a matching donor.</p>
+
+            <div class="request-list">
+
+                {% for r in blood_requests %}
+                <div class="request-card">
+
+                    <div class="request-card-header">
+                        <div>
+                            <h3>{{ r.patient_name }} <span class="blood-group-tag">{{ r.blood_group }}</span></h3>
+                            <p class="request-meta">
+                                {{ r.location }} &middot;
+                                <span class="badge {{ r.urgency }}">{{ r.urgency|capitalize }}</span>
+                                <span class="badge {{ r.status|lower }}">{{ r.status }}</span>
+                            </p>
+                        </div>
+                        <span class="request-date">{{ r.created_at.strftime('%b %d, %Y %I:%M %p') }}</span>
+                    </div>
+
+                    <div class="request-card-body">
+                        <div>
+                            <small>Requested by</small>
+                            <p>{{ r.requester_name }} &middot; {{ r.requester_phone }} &middot; {{ r.requester_email }}</p>
+                        </div>
+                        {% if r.message %}
+                        <div>
+                            <small>Message</small>
+                            <p>{{ r.message }}</p>
+                        </div>
+                        {% endif %}
+                        {% if r.donor %}
+                        <div>
+                            <small>Assigned donor</small>
+                            <p>{{ r.donor.name }} &middot; {{ r.donor.phone }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if r.status in ['Pending', 'Assigned'] %}
+                    <div class="request-card-actions">
+                        <select class="donor-select" data-request-id="{{ r.id }}">
+                            <option value="">Select a donor to assign...</option>
+                            {% for donor in donors %}
+                            <option value="{{ donor.id }}" {% if r.assigned_donor_id == donor.id %}selected{% endif %}>
+                                {{ donor.name }} ({{ donor.blood_group }}) - {{ donor.phone }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" class="assign-btn" data-request-id="{{ r.id }}">Assign & Notify</button>
+                        <button type="button" class="status-btn complete" data-request-id="{{ r.id }}" data-status="Completed">Mark Completed</button>
+                        <button type="button" class="status-btn cancel" data-request-id="{{ r.id }}" data-status="Cancelled">Cancel</button>
+                    </div>
+                    {% endif %}
+
+                </div>
+                {% else %}
+                <p class="no-donors">No blood requests have been submitted yet.</p>
+                {% endfor %}
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="../static/js/admin.js"></script>
+    <script src="../static/js/nav.js"></script>
+
+</body>
+
+</html>

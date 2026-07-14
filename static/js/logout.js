@@ -10,9 +10,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const confirmLogout = document.getElementById("confirmLogout");
 
     function clearSessionAndRedirect() {
+        // Visiting logout.html clears the server-side session too (see
+        // routes/pages.py:logout_page), so a plain navigation is enough.
         localStorage.removeItem("loggedInUser");
         sessionStorage.clear();
-        window.location.href = "login.html";
+        window.location.href = "logout.html";
     }
 
     if (logoutBtn) {

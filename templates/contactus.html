@@ -7,6 +7,7 @@
     <title>Contact | JeevanConnect</title>
 
     <!-- CSS -->
+    <link rel="stylesheet" href="../static/css/base.css">
     <link rel="stylesheet" href="../static/css/style.css">
 
     <!-- Font Awesome -->
@@ -39,13 +40,11 @@
         </ul>
       </div>
 
-      <div class="auth-buttons">
-        <a href = "login.html">
-        <button class="btn login">Login</button></a>
-        <a href = "registration.html">
-        <button class="btn register">Register</button></a>
+      <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
 
-      </div>
+      {% include "_auth_buttons.html" %}
     </nav>
 
      </header>
@@ -135,6 +134,7 @@
     <!-- JavaScript -->
 
     <script src="../static/js/script.js"></script>
+    <script src="../static/js/nav.js"></script>
 
 </body>
 

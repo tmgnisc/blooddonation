@@ -9,6 +9,7 @@
   <title>JeevanConnect</title>
 
   <!-- CSS -->
+  <link rel="stylesheet" href="../static/css/base.css" />
   <link rel="stylesheet" href="../static/css/style.css" />
 
   <!-- Font Awesome -->
@@ -37,34 +38,52 @@
           <li><a href="contactus.html">Contact Us</a></li>
         </ul>
       </div>
-<div class="auth-buttons">
-        <a href = "login.html">
-        <button class="btn login">Login</button></a>
-        <a href = "registration.html">
-        <button class="btn register">Register</button></a>
 
-      </div>
+      <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      {% include "_auth_buttons.html" %}
     </nav>
     
 
   </header>
 
-  <!-- Hero <Section></Section> -->
-  <section class="hero id=home">
-    <div class="hero-content">
-      <h2 class="hero2">Together,We<span> Save Lives</span></h2>
-      <p class="hero3">JeevanConnect connecs local blood donors with<br>
-        those in urgent need. Your one donation can<br>
-        bring hope and save a life.
-      </p>
-    </div>
-    </div>
+  <!-- Hero Section -->
+  <section id="home" class="hero">
 
-    <div class="hero-buttons">
-      <button class=" donate-btn">
-        <i class="fa-solid fa-droplet"></i> Donate Blood</button>
-      <button class=" find-btn">
-        <i class="fa-solid fa-magnifying-glass"></i> Find Donors</button>
+    <div class="hero-top">
+
+      <div class="hero-content">
+        <h2 class="hero2">Together, We<span> Save Lives</span></h2>
+        <p class="hero3">JeevanConnect connects local blood donors with
+          those in urgent need. Your one donation can
+          bring hope and save a life.
+        </p>
+
+        <div class="hero-buttons">
+          <button class="donate-btn">
+            <i class="fa-solid fa-droplet"></i> Donate Blood</button>
+          <button class="find-btn">
+            <i class="fa-solid fa-magnifying-glass"></i> Find Donors</button>
+        </div>
+      </div>
+
+      <!-- HERO IMAGE -->
+      <div class="hero-image">
+        <img src="../static/images/photu.png" alt="Blood Donation">
+        <div class="floating-card">
+
+          <i class="fa-solid fa-users"></i>
+
+          <div>
+            <h4>Be a hero in someone's story.</h4>
+            <p>Join our network and make a difference.</p>
+          </div>
+
+        </div>
+      </div>
+
     </div>
 
     <!-- FEATURES -->
@@ -98,23 +117,6 @@
       </div>
 
     </div>
-
-    <!-- HERO IMAGE -->
-    <div class="hero-image">
-        <img 
-          src="../static/images/photu.png" alt = "Blood Donation">
-      <div class="floating-card">
-
-        <i class="fa-solid fa-users"></i>
-
-        <div>
-          <h4>Be a hero in someone's story.</h4>
-          <p>Join our network and make a difference.</p>
-        </div>
-
-      </div>
-    </div>
-
 
     <!-- STATS -->
     <section class="stats">
@@ -157,10 +159,11 @@
 
     </section>
 
+  </section>
 
-
-    <!-- JS -->
-    <script src="../static/js/script.js"></script>
+  <!-- JS -->
+  <script src="../static/js/script.js"></script>
+  <script src="../static/js/nav.js"></script>
 
 </body>
 

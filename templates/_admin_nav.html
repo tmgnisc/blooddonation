@@ -1,0 +1,62 @@
+    <header class="header">
+
+        <div class="logo">
+            <i class="fa-solid fa-droplet"></i>
+            <span>JeevanConnect</span>
+        </div>
+
+        <nav class="navbar">
+            <a href="admin-dashboard.html">Dashboard</a>
+            <a href="admin-donors.html">Donors</a>
+            <a href="admin-requests.html">Requests</a>
+        </nav>
+
+        <button class="sidebar-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="profile-circle">{{ current_admin.name[:2]|upper if current_admin else 'AD' }}</div>
+
+    </header>
+
+    <div class="app-shell">
+
+        <div class="sidebar-backdrop"></div>
+
+        <aside class="sidebar">
+
+            <h4>ADMIN PANEL</h4>
+
+            <ul>
+                <li class="{{ 'active' if active_page == 'dashboard' else '' }}">
+                    <a href="admin-dashboard.html">
+                        <i class="fa-solid fa-table-columns"></i>
+                        Dashboard
+                    </a>
+                </li>
+
+                <li class="{{ 'active' if active_page == 'donors' else '' }}">
+                    <a href="admin-donors.html">
+                        <i class="fa-solid fa-users"></i>
+                        Donors
+                    </a>
+                </li>
+
+                <li class="{{ 'active' if active_page == 'requests' else '' }}">
+                    <a href="admin-requests.html">
+                        <i class="fa-solid fa-droplet"></i>
+                        Requests
+                    </a>
+                </li>
+            </ul>
+
+            <div class="logout">
+                <a href="#" id="adminLogoutBtn">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </a>
+            </div>
+
+        </aside>
+
+        <main class="content">

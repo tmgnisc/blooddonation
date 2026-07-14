@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
      <!-- CSS -->
+  <link rel="stylesheet" href="../static/css/base.css" />
   <link rel="stylesheet" href="../static/css/style.css" />
 
   <!-- Font Awesome -->
@@ -33,13 +34,11 @@
         </ul>
       </div>
 
-      <div class="auth-buttons">
-        <a href = "login.html">
-        <button class="btn login">Login</button></a>
-        <a href = "registration.html">
-        <button class="btn register">Register</button></a>
+      <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
 
-      </div>
+      {% include "_auth_buttons.html" %}
     </nav>
 
      </header>
@@ -53,15 +52,15 @@
                 <p>One donation can save up to three lives. Register today and become part of Nepal's voluntary blood donor network.</p>
                 
                 <div class="hero-stats">
-                    <div class="stat-box">
+                    <div class="hero-stat">
                         <h2>120+</h2>
                         <p>Donors Registered</p>
                     </div>
-                    <div class="stat-box">
+                    <div class="hero-stat">
                         <h2>85+</h2>
                         <p>Lives Saved</p>
                     </div>
-                    <div class="stat-box">
+                    <div class="hero-stat">
                         <h2>10+</h2>
                         <p>Cities Covered</p>
                     </div>
@@ -266,8 +265,6 @@
             document.getElementById('donorForm').reset();
         }
     </script>
-</body>
-</html>
-    
+    <script src="../static/js/nav.js"></script>
 </body>
 </html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JeevanConnect - Admin Dashboard</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="../static/css/base.css">
+    <link rel="stylesheet" href="../static/css/admin.css">
+</head>
+
+<body>
+
+    {% set active_page = 'dashboard' %}
+    {% include "_admin_nav.html" %}
+
+            <h1>Admin Dashboard</h1>
+            <p class="subtitle">Overview of donors and blood requests.</p>
+
+            <div class="stats">
+
+                <div class="card">
+                    <div class="icon"><i class="fa-solid fa-users"></i></div>
+                    <h2>{{ total_donors }}</h2>
+                    <p>Registered Donors</p>
+                </div>
+
+                <div class="card">
+                    <div class="icon"><i class="fa-solid fa-circle-check"></i></div>
+                    <h2>{{ available_donors }}</h2>
+                    <p>Currently Available</p>
+                </div>
+
+                <div class="card">
+                    <div class="icon"><i class="fa-solid fa-droplet"></i></div>
+                    <h2>{{ total_requests }}</h2>
+                    <p>Total Requests</p>
+                </div>
+
+                <div class="card">
+                    <div class="icon"><i class="fa-solid fa-clock"></i></div>
+                    <h2>{{ pending_requests }}</h2>
+                    <p>Pending Requests</p>
+                </div>
+
+            </div>
+
+            <div class="table-box">
+
+                <div class="table-header">
+                    <h3>Recent Requests</h3>
+                    <a href="admin-requests.html">View All</a>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>PATIENT</th>
+                            <th>BLOOD GROUP</th>
+                            <th>LOCATION</th>
+                            <th>URGENCY</th>
+                            <th>STATUS</th>
+                            <th>DATE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in recent_requests %}
+                        <tr>
+                            <td>{{ r.patient_name }}</td>
+                            <td>{{ r.blood_group }}</td>
+                            <td>{{ r.location }}</td>
+                            <td><span class="badge {{ r.urgency }}">{{ r.urgency|capitalize }}</span></td>
+                            <td><span class="badge {{ r.status|lower }}">{{ r.status }}</span></td>
+                            <td>{{ r.created_at.strftime('%b %d, %Y') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6">No requests yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="../static/js/admin.js"></script>
+    <script src="../static/js/nav.js"></script>
+
+</body>
+
+</html>

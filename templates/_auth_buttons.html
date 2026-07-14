@@ -1,0 +1,16 @@
+{% if current_user %}
+      <div class="auth-buttons">
+        <a href="dashboard.html" class="nav-username">
+          <i class="fa-solid fa-circle-user"></i> {{ current_user.name.split(' ')[0] }}
+        </a>
+        <a href="#" id="navLogoutBtn">
+        <button class="btn register">Logout</button></a>
+      </div>
+{% else %}
+      <div class="auth-buttons">
+        <a href = "login.html">
+        <button class="btn login">Login</button></a>
+        <a href = "registration.html">
+        <button class="btn register">Register</button></a>
+      </div>
+{% endif %}

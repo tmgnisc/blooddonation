@@ -1,763 +1,727 @@
-//home.js
-// Donate Button
-document.querySelector(".donate-btn")
-.addEventListener("click", function(){
-
-  alert("Thank you for donating blood ");
-
-});
-
-
-// Find Blood Button
-
-document.querySelector(".find-btn")
-.addEventListener("click", function(){
-
-  alert("Searching blood donors...");
-
-});
-
-
-
-//login.js
-// Wait until the page is fully loaded
-document.addEventListener("DOMContentLoaded", function () {
-
-    // Get elements
-    const loginForm = document.getElementById("loginForm");
-    const email = document.getElementById("email");
-    const password = document.getElementById("password");
-
-    // Login button
-    loginForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-
-        // Check empty fields
-        if (email.value.trim() === "") {
-            alert("Please enter your email.");
-            email.focus();
-            return;
-        }
-
-        if (password.value.trim() === "") {
-            alert("Please enter your password.");
-            password.focus();
-            return;
-        }
-
-        // Login successful
-        alert("Login Successful!");
-
-        // Open Dashboard
-        window.location.href = "dashboard.html";
+// Shared helper: persist the donor's availability toggle to the server.
+// Used by both the dashboard.js and myprofile.js sections below, since
+// both pages show/toggle the same underlying User.is_available field.
+async function persistAvailability(isAvailable) {
+    const response = await fetch("/api/availability", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_available: isAvailable })
     });
+    if (!response.ok) {
+        throw new Error("Failed to update availability");
+    }
+    return response.json();
+}
 
-    // Register link
-    const register = document.querySelector(".register-text span");
-    if (register) {
-        register.style.cursor = "pointer";
-
-        register.addEventListener("click", function () {
-            window.location.href = "registration.html";
+//home.js
+// Donate / Find buttons on the homepage hero.
+// Guarded with existence checks — this file is shared across many pages
+// that don't have these elements, and an unguarded querySelector() call
+// here used to throw and silently kill every section below it on those
+// pages (nothing past this point ever ran except on index.html).
+document.addEventListener("DOMContentLoaded", function () {
+    const donateBtn = document.querySelector(".donate-btn");
+    if (donateBtn) {
+        donateBtn.addEventListener("click", function () {
+            alert("Thank you for donating blood ");
         });
     }
 
-    // Forgot Password
-    const forgot = document.querySelector(".forgot");
-    if (forgot) {
-        forgot.addEventListener("click", function (e) {
-            e.preventDefault();
-            alert("Forgot Password feature is coming soon.");
+    const findBtn = document.querySelector(".find-btn");
+    if (findBtn) {
+        findBtn.addEventListener("click", function () {
+            alert("Searching blood donors...");
         });
     }
-
 });
-
-
-
 
 
 //myrequests.js
-// Select all filter buttons
-const buttons = document.querySelectorAll(".tabs button");
+document.addEventListener("DOMContentLoaded", function () {
+    const buttons = document.querySelectorAll(".tabs button");
+    const rows = document.querySelectorAll("tbody tr");
 
-// Select all table rows
-const rows = document.querySelectorAll("tbody tr");
+    buttons.forEach(button => {
+        button.addEventListener("click", () => {
+            buttons.forEach(btn => btn.classList.remove("active"));
+            button.classList.add("active");
 
-// Add click event to every button
-buttons.forEach(button => {
+            const filter = button.innerText.toLowerCase();
 
-    button.addEventListener("click", () => {
+            rows.forEach(row => {
+                const badge = row.querySelector("td:nth-child(5) .badge");
+                if (!badge) return;
+                const status = badge.innerText.toLowerCase();
 
-        // Remove active class from all buttons
-        buttons.forEach(btn => btn.classList.remove("active"));
-
-        // Add active class to clicked button
-        button.classList.add("active");
-
-        const filter = button.innerText.toLowerCase();
-
-        rows.forEach(row => {
-
-            const status = row.querySelector("td:nth-child(5) .badge")
-                              .innerText
-                              .toLowerCase();
-
-            if (filter === "all") {
-                row.style.display = "";
-            } 
-            else if (status === filter) {
-                row.style.display = "";
-            } 
-            else {
-                row.style.display = "none";
-            }
-
+                if (filter === "all" || status === filter) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
         });
-
     });
-
 });
-
 
 
 //mydonations.js
-
 document.addEventListener("DOMContentLoaded", () => {
 
-    // -------------------------------
     // Sidebar Active Menu
-    // -------------------------------
     const menuItems = document.querySelectorAll(".sidebar ul li");
-
     menuItems.forEach(item => {
-
         item.addEventListener("click", () => {
-
-            menuItems.forEach(menu => {
-                menu.classList.remove("active");
-            });
-
+            menuItems.forEach(menu => menu.classList.remove("active"));
             item.classList.add("active");
-
         });
-
     });
 
-
-    // -------------------------------
-    // Animate Progress Bar
-    // -------------------------------
+    // Animate Progress Bar up to its server-rendered target width
     const progressBar = document.querySelector(".progress-bar");
-
-    if(progressBar){
-
+    if (progressBar) {
+        const target = parseInt(progressBar.style.width) || 0;
         let width = 0;
-        const target = 60;
-
+        progressBar.style.width = "0%";
         const animation = setInterval(() => {
-
-            if(width >= target){
-
+            if (width >= target) {
                 clearInterval(animation);
-
-            }else{
-
+            } else {
                 width++;
                 progressBar.style.width = width + "%";
-
             }
-
-        },15);
-
+        }, 15);
     }
 
-
-    // -------------------------------
     // Card Hover Effect
-    // -------------------------------
-    const cards = document.querySelectorAll(".card");
-
-    cards.forEach(card=>{
-
-        card.addEventListener("mouseenter",()=>{
-
-            card.style.transform="translateY(-6px)";
-            card.style.transition=".3s";
-
+    document.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("mouseenter", () => {
+            card.style.transform = "translateY(-6px)";
+            card.style.transition = ".3s";
         });
-
-        card.addEventListener("mouseleave",()=>{
-
-            card.style.transform="translateY(0)";
-
+        card.addEventListener("mouseleave", () => {
+            card.style.transform = "translateY(0)";
         });
-
     });
 
-
-    // -------------------------------
     // Milestone Hover
-    // -------------------------------
-    const milestones=document.querySelectorAll(".milestone");
-
-    milestones.forEach(item=>{
-
-        item.addEventListener("mouseenter",()=>{
-
-            item.style.transform="translateX(6px)";
-            item.style.transition=".3s";
-
+    document.querySelectorAll(".milestone").forEach(item => {
+        item.addEventListener("mouseenter", () => {
+            item.style.transform = "translateX(6px)";
+            item.style.transition = ".3s";
         });
-
-        item.addEventListener("mouseleave",()=>{
-
-            item.style.transform="translateX(0px)";
-
+        item.addEventListener("mouseleave", () => {
+            item.style.transform = "translateX(0px)";
         });
-
     });
 
-
-    // -------------------------------
     // Timeline Hover
-    // -------------------------------
-    const timeline=document.querySelectorAll(".timeline-item");
-
-    timeline.forEach(item=>{
-
-        item.addEventListener("mouseenter",()=>{
-
-            item.style.background="#fafafa";
-            item.style.borderRadius="12px";
-            item.style.padding="10px";
-
+    document.querySelectorAll(".timeline-item").forEach(item => {
+        item.addEventListener("mouseenter", () => {
+            item.style.background = "#fafafa";
+            item.style.borderRadius = "12px";
+            item.style.padding = "10px";
         });
-
-        item.addEventListener("mouseleave",()=>{
-
-            item.style.background="transparent";
-            item.style.padding="0px";
-
+        item.addEventListener("mouseleave", () => {
+            item.style.background = "transparent";
+            item.style.padding = "0px";
         });
-
     });
 
-
-    // -------------------------------
     // Counter Animation
-    // -------------------------------
-    const counters=document.querySelectorAll(".card h2");
+    document.querySelectorAll(".card h2").forEach(counter => {
+        let text = counter.innerText;
+        if (text.includes("days")) return;
 
-    counters.forEach(counter=>{
+        let target = parseInt(text);
+        if (Number.isNaN(target)) return;
+        let count = 0;
+        counter.innerText = "0";
 
-        let text=counter.innerText;
-
-        if(text.includes("days")) return;
-
-        let target=parseInt(text);
-        let count=0;
-
-        counter.innerText="0";
-
-        const update=()=>{
-
-            if(count<target){
-
+        const update = () => {
+            if (count < target) {
                 count++;
-                counter.innerText=count;
-
-                setTimeout(update,120);
-
-            }else{
-
-                counter.innerText=text;
-
+                counter.innerText = count;
+                setTimeout(update, 120);
+            } else {
+                counter.innerText = text;
             }
-
         };
-
         update();
-
     });
 
-
-    // -------------------------------
     // Avatar Click
-    // -------------------------------
-    const avatar=document.querySelector(".avatar");
-
-    avatar.addEventListener("click",()=>{
-
-        alert("Profile Menu");
-
-    });
-
+    const avatar = document.querySelector(".avatar");
+    if (avatar) {
+        avatar.addEventListener("click", () => alert("Profile Menu"));
+    }
 });
 
 
+// donations.js (CRUD for "Log a Donation" on mydonations.html)
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("donationForm");
+    if (!form) return;
+
+    const feedback = document.getElementById("donationFormMessage");
+    const idField = document.getElementById("donationId");
+    const dateField = document.getElementById("donationDate");
+    const hospitalField = document.getElementById("donationHospital");
+    const locationField = document.getElementById("donationLocation");
+    const notesField = document.getElementById("donationNotes");
+    const submitBtn = document.getElementById("donationSubmitBtn");
+    const cancelEditBtn = document.getElementById("donationCancelEditBtn");
+    const formTitle = document.getElementById("donationFormTitle");
+
+    function resetForm() {
+        form.reset();
+        idField.value = "";
+        submitBtn.textContent = "Log Donation";
+        cancelEditBtn.style.display = "none";
+        formTitle.textContent = "Log a Donation";
+    }
+
+    cancelEditBtn.addEventListener("click", resetForm);
+
+    document.querySelectorAll(".edit-donation-btn").forEach(function (button) {
+        button.addEventListener("click", function () {
+            idField.value = button.dataset.id;
+            dateField.value = button.dataset.date;
+            hospitalField.value = button.dataset.hospital;
+            locationField.value = button.dataset.location;
+            notesField.value = button.dataset.notes;
+            submitBtn.textContent = "Update Donation";
+            cancelEditBtn.style.display = "inline-block";
+            formTitle.textContent = "Edit Donation";
+            form.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    });
+
+    document.querySelectorAll(".delete-donation-btn").forEach(function (button) {
+        button.addEventListener("click", async function () {
+            if (!confirm("Delete this donation record?")) return;
+
+            try {
+                const response = await fetch(`/api/donations/${button.dataset.id}`, { method: "DELETE" });
+                const result = await response.json();
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    alert(result.message || "Could not delete donation.");
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Cannot connect to the server.");
+            }
+        });
+    });
+
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const data = {
+            donation_date: dateField.value,
+            hospital_name: hospitalField.value.trim(),
+            location: locationField.value.trim(),
+            notes: notesField.value.trim()
+        };
+
+        if (feedback) {
+            feedback.textContent = "";
+            feedback.style.color = "";
+        }
+
+        const editingId = idField.value;
+        const url = editingId ? `/api/donations/${editingId}` : "/api/donations";
+        const method = editingId ? "PUT" : "POST";
+
+        try {
+            const response = await fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+
+            if (response.ok) {
+                window.location.reload();
+            } else if (feedback) {
+                feedback.style.color = "#d62828";
+                feedback.textContent = result.message || "Could not save donation.";
+            } else {
+                alert(result.message || "Could not save donation.");
+            }
+        } catch (error) {
+            console.error(error);
+            if (feedback) {
+                feedback.style.color = "#d62828";
+                feedback.textContent = "Cannot connect to the server.";
+            } else {
+                alert("Cannot connect to the server.");
+            }
+        }
+    });
+});
 
 
 //changepassword.js
-// ===============================
-// JeevanConnect Change Password
-// ===============================
-
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Get Elements
     const password = document.getElementById("password");
     const strengthFill = document.getElementById("strength-fill");
     const strengthText = document.getElementById("strength-text");
 
-    // Password Strength Checker
-    password.addEventListener("keyup", function () {
+    if (password && strengthFill && strengthText) {
+        password.addEventListener("keyup", function () {
+            let value = password.value;
+            let strength = 0;
 
-        let value = password.value;
-        let strength = 0;
+            if (value.length >= 8) strength += 25;
+            if (/[A-Z]/.test(value)) strength += 25;
+            if (/[0-9]/.test(value)) strength += 25;
+            if (/[^A-Za-z0-9]/.test(value)) strength += 25;
 
-        // Minimum 8 characters
-        if (value.length >= 8) {
-            strength += 25;
-        }
+            strengthFill.style.width = strength + "%";
 
-        // Uppercase Letter
-        if (/[A-Z]/.test(value)) {
-            strength += 25;
-        }
-
-        // Number
-        if (/[0-9]/.test(value)) {
-            strength += 25;
-        }
-
-        // Special Character
-        if (/[^A-Za-z0-9]/.test(value)) {
-            strength += 25;
-        }
-
-        strengthFill.style.width = strength + "%";
-
-        // Password Strength Text
-        if (strength === 0) {
-            strengthFill.style.background = "#ddd";
-            strengthText.innerHTML = "Password strength";
-        }
-        else if (strength <= 25) {
-            strengthFill.style.background = "#ff3b30";
-            strengthText.innerHTML = "Weak Password";
-        }
-        else if (strength <= 50) {
-            strengthFill.style.background = "#ff9500";
-            strengthText.innerHTML = "Medium Password";
-        }
-        else if (strength <= 75) {
-            strengthFill.style.background = "#f4c20d";
-            strengthText.innerHTML = "Good Password";
-        }
-        else {
-            strengthFill.style.background = "#28a745";
-            strengthText.innerHTML = "Strong Password";
-        }
-
-    });
-
+            if (strength === 0) {
+                strengthFill.style.background = "#ddd";
+                strengthText.innerHTML = "Password strength";
+            } else if (strength <= 25) {
+                strengthFill.style.background = "#ff3b30";
+                strengthText.innerHTML = "Weak Password";
+            } else if (strength <= 50) {
+                strengthFill.style.background = "#ff9500";
+                strengthText.innerHTML = "Medium Password";
+            } else if (strength <= 75) {
+                strengthFill.style.background = "#f4c20d";
+                strengthText.innerHTML = "Good Password";
+            } else {
+                strengthFill.style.background = "#28a745";
+                strengthText.innerHTML = "Strong Password";
+            }
+        });
+    }
 
     // Sidebar Active Menu
-    const menuItems = document.querySelectorAll(".sidebar ul li");
-
-    menuItems.forEach(item => {
-
+    document.querySelectorAll(".sidebar ul li").forEach(item => {
         item.addEventListener("click", function () {
-
-            menuItems.forEach(menu => {
-                menu.classList.remove("active");
-            });
-
+            document.querySelectorAll(".sidebar ul li").forEach(menu => menu.classList.remove("active"));
             this.classList.add("active");
-
         });
-
     });
-
 
     // Button Hover Animation
-    const button = document.querySelector("button");
-
-    button.addEventListener("mouseenter", function () {
-        button.style.transform = "translateY(-2px)";
-    });
-
-    button.addEventListener("mouseleave", function () {
-        button.style.transform = "translateY(0px)";
-    });
-
+    const submitButton = document.querySelector(".password-card button");
+    if (submitButton) {
+        submitButton.addEventListener("mouseenter", function () {
+            submitButton.style.transform = "translateY(-2px)";
+        });
+        submitButton.addEventListener("mouseleave", function () {
+            submitButton.style.transform = "translateY(0px)";
+        });
+    }
 
     // Avatar Click
     const avatar = document.querySelector(".avatar");
+    if (avatar) {
+        avatar.addEventListener("click", function () {
+            alert("Profile menu will open here.");
+        });
+    }
 
-    avatar.addEventListener("click", function () {
-        alert("Profile menu will open here.");
-    });
+    // Form Validation + Submit
+    const form = document.getElementById("changePasswordForm");
+    if (form) {
+        const feedback = document.getElementById("changePasswordMessage");
 
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
 
-    // Form Validation
-    const form = document.querySelector("form");
+            const currentPassword = document.getElementById("currentPassword").value;
+            const newPassword = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
 
-    form.addEventListener("submit", function (e) {
+            if (feedback) {
+                feedback.textContent = "";
+                feedback.style.color = "";
+            }
 
-        e.preventDefault();
+            if (currentPassword === "" || newPassword === "" || confirmPassword === "") {
+                alert("Please fill in all fields.");
+                return;
+            }
+            if (newPassword.length < 8) {
+                alert("Password must be at least 8 characters.");
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                alert("Passwords do not match.");
+                return;
+            }
 
-        const currentPassword = document.querySelectorAll("input")[0].value;
-        const newPassword = document.querySelectorAll("input")[1].value;
-        const confirmPassword = document.querySelectorAll("input")[2].value;
+            try {
+                const response = await fetch("/api/change-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+                const result = await response.json();
 
-        if (
-            currentPassword === "" ||
-            newPassword === "" ||
-            confirmPassword === ""
-        ) {
-            alert("Please fill in all fields.");
-            return;
-        }
-
-        if (newPassword.length < 8) {
-            alert("Password must be at least 8 characters.");
-            return;
-        }
-
-        if (newPassword !== confirmPassword) {
-            alert("Passwords do not match.");
-            return;
-        }
-
-        alert("Password updated successfully!");
-
-        form.reset();
-
-        strengthFill.style.width = "0%";
-        strengthFill.style.background = "#ddd";
-        strengthText.innerHTML = "Password strength";
-
-    });
-
+                if (response.ok) {
+                    form.reset();
+                    if (strengthFill && strengthText) {
+                        strengthFill.style.width = "0%";
+                        strengthFill.style.background = "#ddd";
+                        strengthText.innerHTML = "Password strength";
+                    }
+                    if (feedback) {
+                        feedback.style.color = "#198754";
+                        feedback.textContent = result.message || "Password updated successfully!";
+                    } else {
+                        alert(result.message || "Password updated successfully!");
+                    }
+                } else if (feedback) {
+                    feedback.style.color = "#d62828";
+                    feedback.textContent = result.message || "Could not update password.";
+                } else {
+                    alert(result.message || "Could not update password.");
+                }
+            } catch (error) {
+                console.error(error);
+                if (feedback) {
+                    feedback.style.color = "#d62828";
+                    feedback.textContent = "Cannot connect to the server.";
+                } else {
+                    alert("Cannot connect to the server.");
+                }
+            }
+        });
+    }
 });
-
 
 
 //dashboard.js
-// ===============================
-// Availability Status Toggle
-// ===============================
+document.addEventListener("DOMContentLoaded", function () {
 
-const statusBtn = document.getElementById("statusBtn");
-const statusText = document.querySelector(".available");
+    const statusBtn = document.getElementById("statusBtn");
+    const statusText = document.querySelector(".available");
 
-statusBtn.addEventListener("click", function () {
+    if (statusBtn && statusText) {
+        statusBtn.addEventListener("click", async function () {
+            const goingAvailable = statusText.innerHTML.includes("Unavailable");
+            statusBtn.disabled = true;
 
-    if (statusText.innerHTML.includes("Available")) {
+            try {
+                await persistAvailability(goingAvailable);
 
-        statusText.innerHTML = "● Unavailable";
-        statusText.style.background = "#fde2e2";
-        statusText.style.color = "#c62828";
-        statusBtn.innerHTML = "Set Available";
-
-    } else {
-
-        statusText.innerHTML = "● Available";
-        statusText.style.background = "#dff6e8";
-        statusText.style.color = "#198754";
-        statusBtn.innerHTML = "Set Unavailable";
-
+                if (goingAvailable) {
+                    statusText.innerHTML = "● Available";
+                    statusText.style.background = "#dff6e8";
+                    statusText.style.color = "#198754";
+                    statusBtn.innerHTML = "Set Unavailable";
+                } else {
+                    statusText.innerHTML = "● Unavailable";
+                    statusText.style.background = "#fde2e2";
+                    statusText.style.color = "#c62828";
+                    statusBtn.innerHTML = "Set Available";
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Could not update availability. Please try again.");
+            } finally {
+                statusBtn.disabled = false;
+            }
+        });
     }
 
-});
+    // Accept a nearby request
+    document.querySelectorAll(".accept-btn").forEach(function (button) {
+        button.addEventListener("click", async function () {
+            const requestId = button.dataset.requestId;
+            button.disabled = true;
+            button.textContent = "Accepting...";
 
-// ===============================
-// Sidebar Active Menu
-// ===============================
-
-const menuItems = document.querySelectorAll(".sidebar ul li");
-
-menuItems.forEach(item => {
-
-    item.addEventListener("click", function () {
-
-        menuItems.forEach(i => i.classList.remove("active"));
-
-        this.classList.add("active");
-
+            try {
+                const response = await fetch(`/api/requests/${requestId}/accept`, { method: "POST" });
+                const result = await response.json();
+                alert(result.message || "Done.");
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    button.disabled = false;
+                    button.textContent = "Accept";
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Cannot connect to the server.");
+                button.disabled = false;
+                button.textContent = "Accept";
+            }
+        });
     });
 
-});
-
-// ===============================
-// Card Hover Animation
-// ===============================
-
-const cards = document.querySelectorAll(".card");
-
-cards.forEach(card => {
-
-    card.addEventListener("mouseenter", () => {
-        card.style.transform = "translateY(-5px)";
+    // Sidebar Active Menu
+    document.querySelectorAll(".sidebar ul li").forEach(item => {
+        item.addEventListener("click", function () {
+            document.querySelectorAll(".sidebar ul li").forEach(i => i.classList.remove("active"));
+            this.classList.add("active");
+        });
     });
 
-    card.addEventListener("mouseleave", () => {
-        card.style.transform = "translateY(0)";
+    // Card Hover Animation
+    document.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("mouseenter", () => card.style.transform = "translateY(-5px)");
+        card.addEventListener("mouseleave", () => card.style.transform = "translateY(0)");
     });
 
-});
-
-// ===============================
-// Table Row Hover
-// ===============================
-
-const rows = document.querySelectorAll("tbody tr");
-
-rows.forEach(row => {
-
-    row.addEventListener("mouseenter", () => {
-        row.style.background = "#fafafa";
+    // Table Row Hover
+    document.querySelectorAll("tbody tr").forEach(row => {
+        row.addEventListener("mouseenter", () => row.style.background = "#fafafa");
+        row.addEventListener("mouseleave", () => row.style.background = "");
     });
 
-    row.addEventListener("mouseleave", () => {
-        row.style.background = "";
-    });
-
-});
-
-// ===============================
-// Welcome Message
-// ===============================
-
-window.addEventListener("load", () => {
     console.log("Welcome to JeevanConnect Dashboard");
 });
 
 
-
-
-
 //myprofile.js
-// ==========================
-// Donor Availability Toggle
-// ==========================
+document.addEventListener("DOMContentLoaded", function () {
 
-const toggleBtn = document.getElementById("toggleBtn");
-const status = document.getElementById("status");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const status = document.getElementById("status");
 
-toggleBtn.addEventListener("click", function () {
+    if (toggleBtn && status) {
+        toggleBtn.addEventListener("click", async function () {
+            const goingAvailable = status.innerHTML.includes("Unavailable");
+            toggleBtn.disabled = true;
 
-    if (status.innerHTML.includes("Available")) {
+            try {
+                await persistAvailability(goingAvailable);
 
-        status.innerHTML = "● Unavailable";
-        status.style.background = "#fde2e2";
-        status.style.color = "#c62828";
-        toggleBtn.innerHTML = "Set Available";
-
-    } else {
-
-        status.innerHTML = "● Available";
-        status.style.background = "#dff6e8";
-        status.style.color = "#198754";
-        toggleBtn.innerHTML = "Set Unavailable";
-
+                if (goingAvailable) {
+                    status.innerHTML = "● Available";
+                    status.style.background = "#dff6e8";
+                    status.style.color = "#198754";
+                    toggleBtn.innerHTML = "Set Unavailable";
+                } else {
+                    status.innerHTML = "● Unavailable";
+                    status.style.background = "#fde2e2";
+                    status.style.color = "#c62828";
+                    toggleBtn.innerHTML = "Set Available";
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Could not update availability. Please try again.");
+            } finally {
+                toggleBtn.disabled = false;
+            }
+        });
     }
 
-});
-
-// ==========================
-// Upload Photo
-// ==========================
-
-const uploadBtn = document.querySelector(".upload-btn");
-
-uploadBtn.addEventListener("click", function () {
-
-    const input = document.createElement("input");
-
-    input.type = "file";
-    input.accept = "image/*";
-
-    input.click();
-
-    input.onchange = function () {
-
-        if (input.files.length > 0) {
-
-            alert("Photo selected: " + input.files[0].name);
-
-        }
-
-    };
-
-});
-
-// ==========================
-// Save Changes
-// ==========================
-
-const form = document.querySelector("form");
-
-form.addEventListener("submit", function (e) {
-
-    e.preventDefault();
-
-    alert("Profile updated successfully!");
-
-});
-
-// ==========================
-// Cancel Button
-// ==========================
-
-const cancelBtn = document.querySelector(".cancel-btn");
-
-cancelBtn.addEventListener("click", function () {
-
-    if (confirm("Reset all changes?")) {
-
-        form.reset();
-
+    const uploadBtn = document.querySelector(".upload-btn");
+    if (uploadBtn) {
+        uploadBtn.addEventListener("click", function () {
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = "image/*";
+            input.click();
+            input.onchange = function () {
+                if (input.files.length > 0) {
+                    alert("Photo selected: " + input.files[0].name);
+                }
+            };
+        });
     }
 
-});
+    const form = document.getElementById("profileForm");
+    if (form) {
+        const feedback = document.getElementById("profileFormMessage");
 
-// ==========================
-// Sidebar Active Menu
-// ==========================
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
 
-const menuItems = document.querySelectorAll(".sidebar ul li");
+            const data = {
+                name: document.getElementById("profileName").value.trim(),
+                phone: document.getElementById("profilePhone").value.trim(),
+                email: document.getElementById("profileEmail").value.trim(),
+                age: document.getElementById("profileAge").value,
+                blood_group: document.getElementById("profileBloodGroup").value,
+                address: document.getElementById("profileAddress").value.trim()
+            };
 
-menuItems.forEach(item => {
+            if (feedback) {
+                feedback.textContent = "";
+                feedback.style.color = "";
+            }
 
-    item.addEventListener("click", function () {
+            try {
+                const response = await fetch("/api/profile", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
 
-        menuItems.forEach(i => i.classList.remove("active"));
-
-        this.classList.add("active");
-
-    });
-
-});
-
-// ==========================
-// Input Focus Effect
-// ==========================
-
-const inputs = document.querySelectorAll("input, select");
-
-inputs.forEach(input => {
-
-    input.addEventListener("focus", function () {
-
-        this.style.borderColor = "#c62828";
-
-    });
-
-    input.addEventListener("blur", function () {
-
-        this.style.borderColor = "#ddd";
-
-    });
-
-});
-
-// ==========================
-// Page Loaded
-// ==========================
-
-window.onload = function () {
-
-    console.log("My Profile Loaded");
-
-};
-
-
-
-
-
-
-
-// Registration.js
-
-const form = document.getElementById("registerForm");
-
-form.addEventListener("submit", async function (e) {
-
-    e.preventDefault();
-
-    // Get form values
-    const data = {
-        name: document.getElementById("name").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-        userid: document.getElementById("userid").value.trim(),
-        password: document.getElementById("password").value,
-        blood_group: document.getElementById("blood_group").value,
-        age: document.getElementById("age").value,
-        address: document.getElementById("address").value.trim()
-    };
-
-    // Validation
-
-    if (
-        data.name === "" ||
-        data.email === "" ||
-        data.phone === "" ||
-        data.userid === "" ||
-        data.password === "" ||
-        data.blood_group === "" ||
-        data.age === "" ||
-        data.address === ""
-    ) {
-        alert("Please fill all fields.");
-        return;
-    }
-
-    if (data.age < 18) {
-        alert("You must be at least 18 years old.");
-        return;
-    }
-
-    try {
-
-        const response = await fetch("http://127.0.0.1:5000/api/register", {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify(data)
-
+                if (response.ok) {
+                    if (feedback) {
+                        feedback.style.color = "#198754";
+                        feedback.textContent = result.message || "Saved.";
+                    }
+                    setTimeout(() => window.location.reload(), 600);
+                } else if (feedback) {
+                    feedback.style.color = "#d62828";
+                    feedback.textContent = result.message || "Could not save changes.";
+                } else {
+                    alert(result.message || "Could not save changes.");
+                }
+            } catch (error) {
+                console.error(error);
+                if (feedback) {
+                    feedback.style.color = "#d62828";
+                    feedback.textContent = "Cannot connect to the server.";
+                } else {
+                    alert("Cannot connect to the server.");
+                }
+            }
         });
 
-        const result = await response.json();
-
-        if (response.ok) {
-
-            alert("Registration Successful!");
-
-            form.reset();
-
-            // Optional
-             window.location.href = "dashboard.html";
-
-        } else {
-
-            alert(result.message || "Registration Failed.");
-
+        const cancelBtn = document.querySelector(".form-card .cancel-btn");
+        if (cancelBtn) {
+            cancelBtn.addEventListener("click", function () {
+                if (confirm("Discard unsaved changes?")) {
+                    form.reset();
+                }
+            });
         }
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert("Cannot connect to the server.");
-
     }
 
+    // Sidebar Active Menu
+    document.querySelectorAll(".sidebar ul li").forEach(item => {
+        item.addEventListener("click", function () {
+            document.querySelectorAll(".sidebar ul li").forEach(i => i.classList.remove("active"));
+            this.classList.add("active");
+        });
+    });
+
+    // Input Focus Effect
+    document.querySelectorAll("input, select").forEach(input => {
+        input.addEventListener("focus", function () { this.style.borderColor = "#c62828"; });
+        input.addEventListener("blur", function () { this.style.borderColor = "#ddd"; });
+    });
+
+    console.log("My Profile Loaded");
+});
+
+
+// registration.js
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("registerForm");
+    if (!form) return;
+
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const data = {
+            name: document.getElementById("name").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            password: document.getElementById("password").value,
+            blood_group: document.getElementById("blood_group").value,
+            age: document.getElementById("age").value,
+            address: document.getElementById("address").value.trim()
+        };
+
+        if (!data.name || !data.email || !data.phone ||
+            !data.password || !data.blood_group || !data.age || !data.address) {
+            alert("Please fill all fields.");
+            return;
+        }
+
+        if (data.age < 18) {
+            alert("You must be at least 18 years old.");
+            return;
+        }
+
+        try {
+            const response = await fetch("/api/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert("Registration Successful!");
+                form.reset();
+                window.location.href = "dashboard.html";
+            } else {
+                alert(result.message || "Registration Failed.");
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Cannot connect to the server.");
+        }
+    });
+});
+
+
+// requestBlood.js
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("bloodRequestForm");
+    if (!form) return;
+
+    const feedback = document.getElementById("requestFormMessage");
+
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const data = {
+            requesterName: document.getElementById("requesterName").value.trim(),
+            requesterEmail: document.getElementById("requesterEmail").value.trim(),
+            patientName: document.getElementById("patientName").value.trim(),
+            bloodGroup: document.getElementById("bloodGroup").value,
+            location: document.getElementById("location").value.trim(),
+            contactNumber: document.getElementById("contactNumber").value.trim(),
+            urgencyLevel: document.getElementById("urgencyLevel").value,
+            message: document.getElementById("message").value.trim()
+        };
+
+        if (feedback) {
+            feedback.textContent = "";
+            feedback.style.color = "";
+        }
+
+        try {
+            const response = await fetch("/api/requests", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                if (feedback) {
+                    feedback.style.color = "#198754";
+                    feedback.textContent = result.message || "Request submitted successfully.";
+                } else {
+                    alert(result.message || "Request submitted successfully.");
+                }
+                form.reset();
+            } else if (feedback) {
+                feedback.style.color = "#d62828";
+                feedback.textContent = result.message || "Could not submit your request.";
+            } else {
+                alert(result.message || "Could not submit your request.");
+            }
+        } catch (error) {
+            console.error(error);
+            if (feedback) {
+                feedback.style.color = "#d62828";
+                feedback.textContent = "Cannot connect to the server.";
+            } else {
+                alert("Cannot connect to the server.");
+            }
+        }
+    });
 });

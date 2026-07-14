@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
      <!-- CSS -->
+  <link rel="stylesheet" href="../static/css/base.css" />
   <link rel="stylesheet" href="../static/css/style.css" />
 
   <!-- Font Awesome -->
@@ -33,13 +34,11 @@
         </ul>
       </div>
 
-      <div class="auth-buttons">
-        <a href = "login.html">
-        <button class="btn login">Login</button></a>
-        <a href = "registration.html">
-        <button class="btn register">Register</button></a>
+      <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
 
-      </div>
+      {% include "_auth_buttons.html" %}
     </nav>
 
      </header>
@@ -53,140 +52,86 @@
     <p>Find available donors near you.</p>
     </div>
 
-    <div class="search-box">
+    <form class="search-box" method="get" action="{{ url_for('pages.find_donor') }}">
 
       <div class="input-group">
-        <label>Blood Group</label>
+        <label for="blood">Blood Group</label>
 
-        <select id="blood">
-          <option>O+</option>
-          <option>A+</option>
-          <option>B+</option>
-          <option>AB+</option>
+        <select id="blood" name="blood">
+          <option value="" {% if not request.args.get('blood') %}selected{% endif %}>Any</option>
+          {% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+          <option value="{{ bg }}" {% if request.args.get('blood') == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
         </select>
       </div>
 
       <div class="searchlocation">
-        <label>Location</label>
+        <label for="location">Location</label>
 
-        <select id="location">
-          <option>Butwal</option>
-          <option>Sunwal</option>
-          <option>Parasi</option>
-        </select>
+        <input type="text" id="location" name="location" placeholder="City or address"
+               value="{{ request.args.get('location', '') }}">
       </div>
 
       <div class="option">
-        <label>Availability</label>
+        <label for="availability">Availability</label>
 
-        <select id="availability">
-          <option>Available</option>
-          <option>Unavailable</option>
+        <select id="availability" name="availability">
+          <option value="" {% if not request.args.get('availability') %}selected{% endif %}>Any</option>
+          <option value="Available" {% if request.args.get('availability') == 'Available' %}selected{% endif %}>Available</option>
+          <option value="Unavailable" {% if request.args.get('availability') == 'Unavailable' %}selected{% endif %}>Unavailable</option>
         </select>
       </div>
 
-      <button id="searchBtn">Search</button>
+      <button type="submit" id="searchBtn">Search</button>
 
-    </div>
+    </form>
 
   </section>
 
   <!-- DONORS -->
   <section class="donor-section">
 
-    <h2>Found 3 Donors</h2>
+    <h2>Found {{ donors|length }} Donor{{ 's' if donors|length != 1 else '' }}</h2>
 
-    <!-- CARD 1 -->
+    {% for donor in donors %}
     <div class="donor-card">
 
-      <img src="C:\Users\Prabeen\Downloads\WhatsApp Image 2026-05-26 at 11.36.56 AM.jpeg" alt="">
+      <div class="donor-avatar">{{ donor.initials() }}</div>
 
       <div class="donor-info">
 
-        <h3>Mina Adhikari</h3>
+        <h3>{{ donor.name }}</h3>
 
         <p>
           <i class="fa-solid fa-location-dot"></i>
-          Butwal, Rupandehi
+          {{ donor.address }}
         </p>
 
       </div>
 
-      <div class="blood-group">A+</div>
+      <div class="blood-group">{{ donor.blood_group }}</div>
 
       <div class="phone">
         <i class="fa-solid fa-phone"></i>
-        9800001200
+        {{ donor.phone }}
       </div>
 
-      <div class="status">Available</div>
+      <div class="status {{ 'is-available' if donor.is_available else 'is-unavailable' }}">
+        {{ 'Available' if donor.is_available else 'Unavailable' }}
+      </div>
 
-      <button class="contact-btn">Contact</button>
+      <a href="tel:{{ donor.phone }}" class="contact-btn">Contact</a>
 
     </div>
-
-    <!-- CARD 2 -->
-    <div class="donor-card">
-
-      <img src="C:\Users\Prabeen\Downloads\WhatsApp Image 2026-05-25 at 11.45.28 PM.jpeg" alt="">
-
-      <div class="donor-info">
-
-        <h3>Samikshya Chaudhary</h3>
-
-        <p>
-          <i class="fa-solid fa-location-dot"></i>
-          Parasi,Nawalparasi
-        </p>
-
-      </div>
-
-      <div class="blood-group">AB+</div>
-
-      <div class="phone">
-        <i class="fa-solid fa-phone"></i>
-        9800000000
-      </div>
-
-      <div class="status">Available</div>
-
-      <button class="contact-btn">Contact</button>
-
-    </div>
-
-    <!-- CARD 3 -->
-    <div class="donor-card">
-
-      <img src="C:\Users\Prabeen\OneDrive\samikshya\anamika.jpeg" alt="">
-
-      <div class="donor-info">
-
-        <h3>Anamika Dhakal</h3>
-
-        <p>
-          <i class="fa-solid fa-location-dot"></i>
-          Sunwal,Nawalparasi
-        </p>
-
-      </div>
-
-      <div class="blood-group">A+</div>
-
-      <div class="phone">
-        <i class="fa-solid fa-phone"></i>
-        9812345678
-      </div>
-
-      <div class="status">Available</div>
-
-      <button class="contact-btn">Contact</button>
-
-    </div>
+    {% else %}
+    <p class="no-donors">No donors match your search yet. Try different filters.</p>
+    {% endfor %}
 
   </section>
 
   <!-- JS -->
   <script src="../static/js/script.js"></script>
+  <script src="../static/js/nav.js"></script>
 
 </body>
 </html>

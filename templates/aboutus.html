@@ -6,6 +6,7 @@
     <title>About us</title>
       <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="../static/css/base.css">
     <link rel="stylesheet" href="../static/css/style.css">
 </head>
 <body>
@@ -31,13 +32,11 @@
         </ul>
       </div>
 
-      <div class="auth-buttons">
-        <a href = "login.html">
-        <button class="btn login">Login</button></a>
-        <a href = "registration.html">
-        <button class="btn register">Register</button></a>
+      <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
 
-      </div>
+      {% include "_auth_buttons.html" %}
     </nav>
 
   </header>
@@ -146,6 +145,7 @@
         </main>
     </div>
 
+    <script src="../static/js/nav.js"></script>
     <script>
         // Simple Interaction Functions
         function handleLogin() {
@@ -182,7 +182,5 @@
             }, intervalTime);
         }
     </script>
-</body>
-</html>
 </body>
 </html>
